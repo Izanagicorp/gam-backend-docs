@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GAM Backend — Architecture & API</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- ─── SIDEBAR ─── -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <div class="logo">
+      <span class="logo-icon">G</span>
+      <div>
+        <h1>GAM Backend</h1>
+        <p>Génies Afrique Médias</p>
+      </div>
+    </div>
+    <button class="sidebar-toggle" id="sidebarClose" aria-label="Fermer">&times;</button>
+  </div>
+  <nav class="sidebar-nav">
+    <a href="#overview" class="nav-link active" data-section="overview">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+      Vue d'ensemble
+    </a>
+    <a href="#architecture" class="nav-link" data-section="architecture">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+      Architecture
+    </a>
+    <a href="#models" class="nav-link" data-section="models">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+      Modèles
+    </a>
+    <a href="#api" class="nav-link" data-section="api">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V9z"/><polyline points="13 2 13 9 20 9"/></svg>
+      Endpoints API
+    </a>
+    <a href="#auth" class="nav-link" data-section="auth">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+      Authentification
+    </a>
+    <a href="#stack" class="nav-link" data-section="stack">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+      Stack Technique
+    </a>
+    <a href="#structure" class="nav-link" data-section="structure">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/></svg>
+      Structure Projet
+    </a>
+  </nav>
+  <div class="sidebar-footer">
+    <a href="https://github.com/geniesafriquemedia-sys/GAM-backend" target="_blank" class="github-link">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg>
+      Voir sur GitHub
+    </a>
+  </div>
+</aside>
+
+<!-- ─── MAIN ─── -->
+<main class="main">
+  <header class="topbar">
+    <button class="hamburger" id="sidebarOpen" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="topbar-title">
+      <span class="badge">Django REST + Wagtail</span>
+      <span class="badge badge-green">Python 3.11+</span>
+      <span class="badge badge-purple">PostgreSQL</span>
+    </div>
+  </header>
+
+  <!-- ═══════════════════════════════════ OVERVIEW ═══════════════════════════════════ -->
+  <section id="overview" class="section active">
+    <div class="section-header">
+      <h2>Vue d'ensemble</h2>
+      <p>Backend API Django REST pour la plateforme média panafricaine GAM</p>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-number">7</div>
+        <div class="stat-label">Apps Django</div>
+        <div class="stat-detail">core, users, editorial, engagement, search, kpi, advertising</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number">12</div>
+        <div class="stat-label">Modèles</div>
+        <div class="stat-detail">User, Article, Video, Category, Author, Newsletter...</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number">40+</div>
+        <div class="stat-label">Endpoints API</div>
+        <div class="stat-detail">CRUD, actions, recherche, homepage</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number">10</div>
+        <div class="stat-label">User Stories</div>
+        <div class="stat-detail">US-01 à US-10 implémentées</div>
+      </div>
+    </div>
+
+    <div class="us-table">
+      <h3>User Stories Implémentées</h3>
+      <table>
+        <thead><tr><th>US</th><th>Description</th><th>Statut</th></tr></thead>
+        <tbody>
+          <tr><td><code>US-01</code></td><td>Gestion des taxonomies (Auteurs & Catégories)</td><td><span class="status-badge done">Fait</span></td></tr>
+          <tr><td><code>US-02</code></td><td>Rédaction d'article riche (blocs dynamiques StreamField)</td><td><span class="status-badge done">Fait</span></td></tr>
+          <tr><td><code>US-03</code></td><td>Gestion des vidéos Web TV (YouTube)</td><td><span class="status-badge done">Fait</span></td></tr>
+          <tr><td><code>US-04</code></td><td>Workflow de publication (Draft → Published)</td><td><span class="status-badge done">Fait</span></td></tr>
+          <tr><td><code>US-05</code></td><td>Page d'accueil dynamique</td><td><span class="status-badge done">Fait</span></td></tr>
+          <tr><td><code>US-06</code></td><td>Lecture d'article (vues, articles liés)</td><td><span class="status-badge done">Fait</span></td></tr>
+          <tr><td><code>US-07</code></td><td>Consultation Web TV</td><td><span class="status-badge done">Fait</span></td></tr>
+          <tr><td><code>US-08</code></td><td>Recherche de contenu</td><td><span class="status-badge done">Fait</span></td></tr>
+          <tr><td><code>US-10</code></td><td>Inscription à la newsletter</td><td><span class="status-badge done">Fait</span></td></tr>
+          <tr><td><code>US-11</code></td><td>SEO (meta title, meta description)</td><td><span class="status-badge done">Fait</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════ ARCHITECTURE ═══════════════════════════════════ -->
+  <section id="architecture" class="section">
+    <div class="section-header">
+      <h2>Architecture</h2>
+      <p>Organisation modulaire avec séparation claire Core / Métier</p>
+    </div>
+
+    <div class="arch-diagram">
+      <div class="arch-layer arch-client">
+        <div class="arch-layer-label">Client</div>
+        <div class="arch-boxes">
+          <div class="arch-box">Frontend Next.js</div>
+          <div class="arch-box">Wagtail CMS Admin</div>
+          <div class="arch-box">Django Admin</div>
+        </div>
+      </div>
+      <div class="arch-arrow">▼</div>
+      <div class="arch-layer arch-api">
+        <div class="arch-layer-label">API Layer</div>
+        <div class="arch-boxes">
+          <div class="arch-box">DRF ViewSets</div>
+          <div class="arch-box">JWT Auth</div>
+          <div class="arch-box">Swagger / ReDoc</div>
+        </div>
+      </div>
+      <div class="arch-arrow">▼</div>
+      <div class="arch-layer arch-business">
+        <div class="arch-layer-label">Apps Métier</div>
+        <div class="arch-boxes">
+          <div class="arch-box highlight-blue">Editorial</div>
+          <div class="arch-box highlight-green">Engagement</div>
+          <div class="arch-box highlight-purple">Search</div>
+          <div class="arch-box highlight-orange">KPI</div>
+          <div class="arch-box highlight-red">Advertising</div>
+        </div>
+      </div>
+      <div class="arch-arrow">▼</div>
+      <div class="arch-layer arch-core">
+        <div class="arch-layer-label">Apps Core</div>
+        <div class="arch-boxes">
+          <div class="arch-box">Core (models, mixins, utils)</div>
+          <div class="arch-box">Users (auth, rôles)</div>
+        </div>
+      </div>
+      <div class="arch-arrow">▼</div>
+      <div class="arch-layer arch-infra">
+        <div class="arch-layer-label">Infrastructure</div>
+        <div class="arch-boxes">
+          <div class="arch-box">PostgreSQL</div>
+          <div class="arch-box">Supabase Storage</div>
+          <div class="arch-box">Brevo / Mailchimp</div>
+          <div class="arch-box">Cloudflare Tunnel</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cards-grid">
+      <div class="info-card">
+        <h4>Apps Core</h4>
+        <ul>
+          <li><strong>core</strong> — Modèles de base (TimeStamped, Slugged, Publishable, SEO, Ordered), permissions, utilitaires, validators, throttles, storage Supabase</li>
+          <li><strong>users</strong> — Modèle User custom (email-based), rôles (Admin, Chef Rédacteur, Rédacteur, Lecteur), JWT + Session auth</li>
+        </ul>
+      </div>
+      <div class="info-card">
+        <h4>Apps Métier</h4>
+        <ul>
+          <li><strong>editorial</strong> — Articles avec StreamField, Vidéos YouTube, Catégories hiérarchiques, Auteurs</li>
+          <li><strong>engagement</strong> — Newsletter (Brevo/Mailchimp), Messages de contact, Notifications</li>
+          <li><strong>search</strong> — Recherche globale, Suggestions, Tags populaires</li>
+          <li><strong>kpi</strong> — KPI plateforme (articles, vidéos, lecteurs, pays couverts)</li>
+          <li><strong>advertising</strong> — Publicités (placement, planification, tracking impressions/clics, CTR)</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════ MODELS ═══════════════════════════════════ -->
+  <section id="models" class="section">
+    <div class="section-header">
+      <h2>Modèles de données</h2>
+      <p>Schéma complet des modèles Django avec leurs champs et relations</p>
+    </div>
+
+    <!-- Core Abstract Models -->
+    <div class="model-group">
+      <h3 class="model-group-title">
+        <span class="dot dot-gray"></span> Modèles Abstraits (Core)
+      </h3>
+      <div class="models-flex">
+        <div class="model-card abstract">
+          <div class="model-header"><h4>TimeStampedModel</h4><span class="badge badge-small">abstract</span></div>
+          <div class="model-fields">
+            <div class="field"><span class="field-name">created_at</span><span class="field-type">DateTimeField</span><span class="field-tag">auto_now_add</span></div>
+            <div class="field"><span class="field-name">updated_at</span><span class="field-type">DateTimeField</span><span class="field-tag">auto_now</span></div>
+          </div>
+        </div>
+        <div class="model-card abstract">
+          <div class="model-header"><h4>SluggedModel</h4><span class="badge badge-small">abstract</span></div>
+          <div class="model-fields">
+            <div class="field"><span class="field-name">slug</span><span class="field-type">SlugField(255)</span><span class="field-tag">unique</span></div>
+          </div>
+        </div>
+        <div class="model-card abstract">
+          <div class="model-header"><h4>PublishableModel</h4><span class="badge badge-small">abstract</span></div>
+          <div class="model-fields">
+            <div class="field"><span class="field-name">status</span><span class="field-type">CharField</span><span class="field-tag">draft|published</span></div>
+            <div class="field"><span class="field-name">published_at</span><span class="field-type">DateTimeField</span><span class="field-tag">nullable</span></div>
+          </div>
+        </div>
+        <div class="model-card abstract">
+          <div class="model-header"><h4>SEOModel</h4><span class="badge badge-small">abstract</span></div>
+          <div class="model-fields">
+            <div class="field"><span class="field-name">meta_title</span><span class="field-type">CharField(70)</span></div>
+            <div class="field"><span class="field-name">meta_description</span><span class="field-type">TextField(160)</span></div>
+          </div>
+        </div>
+        <div class="model-card abstract">
+          <div class="model-header"><h4>OrderedModel</h4><span class="badge badge-small">abstract</span></div>
+          <div class="model-fields">
+            <div class="field"><span class="field-name">order</span><span class="field-type">PositiveIntegerField</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- User Model -->
+    <div class="model-group">
+      <h3 class="model-group-title"><span class="dot dot-blue"></span> Users</h3>
+      <div class="models-flex">
+        <div class="model-card">
+          <div class="model-header"><h4>User</h4><span class="badge badge-blue">AbstractUser + TimeStamped</span></div>
+          <div class="model-fields">
+            <div class="field"><span class="field-name">email</span><span class="field-type">EmailField</span><span class="field-tag">unique, PK auth</span></div>
+            <div class="field"><span class="field-name">first_name</span><span class="field-type">CharField(150)</span></div>
+            <div class="field"><span class="field-name">last_name</span><span class="field-type">CharField(150)</span></div>
+            <div class="field"><span class="field-name">avatar</span><span class="field-type">ImageField</span></div>
+            <div class="field"><span class="field-name">bio</span><span class="field-type">TextField(500)</span></div>
+            <div class="field"><span class="field-name">role</span><span class="field-type">CharField</span><span class="field-tag">admin|chief_editor|editor|viewer</span></div>
+          </div>
+          <div class="model-props">
+            <span class="prop">is_admin</span><span class="prop">is_chief_editor</span><span class="prop">is_editor</span><span class="prop">can_publish</span><span class="prop">can_edit_content</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Editorial Models -->
+    <div class="model-group">
+      <h3 class="model-group-title"><span class="dot dot-green"></span> Editorial</h3>
+      <div class="models-flex">
+        <div class="model-card large">
+          <div class="model-header"><h4>Article</h4><span class="badge badge-green">TimeStamped + Slugged + Publishable + SEO</span></div>
+          <div class="model-fields">
+            <div class="field"><span class="field-name">title</span><span class="field-type">CharField(255)</span></div>
+            <div class="field"><span class="field-name">excerpt</span><span class="field-type">TextField(300)</span></div>
+            <div class="field"><span class="field-name">featured_image</span><span class="field-type">ImageField</span></div>
+            <div class="field"><span class="field-name">external_image_url</span><span class="field-type">URLField</span></div>
+            <div class="field"><span class="field-name">featured_image_caption</span><span class="field-type">CharField(255)</span></div>
+            <div class="field relation"><span class="field-name">author</span><span class="field-type">FK → Author</span><span class="field-tag">PROTECT</span></div>
+            <div class="field relation"><span class="field-name">category</span><span class="field-type">FK → Category</span><span class="field-tag">PROTECT</span></div>
+            <div class="field"><span class="field-name">tags</span><span class="field-type">CharField(500)</span></div>
+            <div class="field"><span class="field-name">body</span><span class="field-type">StreamField</span><span class="field-tag">Wagtail blocs</span></div>
+            <div class="field"><span class="field-name">content</span><span class="field-type">TextField</span><span class="field-tag">legacy HTML</span></div>
+            <div class="field"><span class="field-name">reading_time</span><span class="field-type">PositiveIntegerField</span></div>
+            <div class="field"><span class="field-name">views_count</span><span class="field-type">PositiveIntegerField</span></div>
+            <div class="field"><span class="field-name">is_featured</span><span class="field-type">BooleanField</span></div>
+            <div class="field"><span class="field-name">is_trending</span><span class="field-type">BooleanField</span></div>
+            <div class="field relation"><span class="field-name">created_by</span><span class="field-type">FK → User</span></div>
+            <div class="field relation"><span class="field-name">updated_by</span><span class="field-type">FK → User</span></div>
+          </div>
+        </div>
+
+        <div class="model-card">
+          <div class="model-header"><h4>ArticleBlock</h4><span class="badge badge-green">TimeStamped</span></div>
+          <div class="model-fields">
+            <div class="field relation"><span class="field-name">article</span><span class="field-type">FK → Article</span><span class="field-tag">CASCADE</span></div>
+            <div class="field"><span class="field-name">block_type</span><span class="field-type">CharField</span><span class="field-tag">text|image|quote|video|tweet|heading|list|code</span></div>
+            <div class="field"><span class="field-name">order</span><span class="field-type">PositiveIntegerField</span></div>
+            <div class="field"><span class="field-name">content</span><span class="field-type">TextField</span></div>
+            <div class="field"><span class="field-name">image</span><span class="field-type">ImageField</span></div>
+            <div class="field"><span class="field-name">embed_url</span><span class="field-type">URLField</span></div>
+            <div class="field"><span class="field-name">metadata</span><span class="field-type">JSONField</span></div>
+          </div>
+        </div>
+
+        <div class="model-card">
+          <div class="model-header"><h4>Video</h4><span class="badge badge-green">TimeStamped + Slugged + Publishable + SEO</span></div>
+          <div class="model-fields">
+            <div class="field"><span class="field-name">title</span><span class="field-type">CharField(255)</span></div>
+            <div class="field"><span class="field-name">description</span><span class="field-type">TextField</span></div>
+            <div class="field"><span class="field-name">youtube_url</span><span class="field-type">URLField</span><span class="field-tag">validated</span></div>
+            <div class="field"><span class="field-name">youtube_id</span><span class="field-type">CharField(20)</span></div>
+            <div class="field"><span class="field-name">thumbnail</span><span class="field-type">ImageField</span></div>
+            <div class="field"><span class="field-name">youtube_thumbnail</span><span class="field-type">URLField</span></div>
+            <div class="field"><span class="field-name">video_type</span><span class="field-type">CharField</span><span class="field-tag">emission|reportage|interview|documentary|short</span></div>
+            <div class="field relation"><span class="field-name">category</span><span class="field-type">FK → Category</span><span class="field-tag">SET_NULL</span></div>
+            <div class="field"><span class="field-name">duration</span><span class="field-type">PositiveIntegerField</span></div>
+            <div class="field"><span class="field-name">views_count</span><span class="field-type">PositiveIntegerField</span></div>
+            <div class="field"><span class="field-name">is_featured</span><span class="field-type">BooleanField</span></div>
+            <div class="field"><span class="field-name">is_live</span><span class="field-type">BooleanField</span></div>
+          </div>
+        </div>
+
+        <div class="model-card">
+          <div class="model-header"><h4>Category</h4><span class="badge badge-green">TimeStamped + Slugged + Ordered</span></div>
+          <div class="model-fields">
+            <div class="field"><span class="field-name">name</span><span class="field-type">CharField(100)</span><span class="field-tag">unique</span></div>
+            <div class="field"><span class="field-name">description</span><span class="field-type">TextField</span></div>
+            <div class="field"><span class="field-name">color</span><span class="field-type">CharField(7)</span><span class="field-tag">#hex</span></div>
+            <div class="field"><span class="field-name">icon</span><span class="field-type">CharField(50)</span></div>
+            <div class="field"><span class="field-name">image</span><span class="field-type">ImageField</span></div>
+            <div class="field relation"><span class="field-name">parent</span><span class="field-type">FK → self</span><span class="field-tag">hiérarchie</span></div>
+            <div class="field"><span class="field-name">is_active</span><span class="field-type">BooleanField</span></div>
+            <div class="field"><span class="field-name">is_featured</span><span class="field-type">BooleanField</span></div>
+          </div>
+        </div>
+
+        <div class="model-card">
+          <div class="model-header"><h4>Author</h4><span class="badge badge-green">TimeStamped + Slugged</span></div>
+          <div class="model-fields">
+            <div class="field relation"><span class="field-name">user</span><span class="field-type">O2O → User</span><span class="field-tag">optional</span></div>
+            <div class="field"><span class="field-name">name</span><span class="field-type">CharField(255)</span></div>
+            <div class="field"><span class="field-name">photo</span><span class="field-type">ImageField</span></div>
+            <div class="field"><span class="field-name">bio</span><span class="field-type">TextField</span></div>
+            <div class="field"><span class="field-name">email</span><span class="field-type">EmailField</span></div>
+            <div class="field"><span class="field-name">twitter</span><span class="field-type">URLField</span></div>
+            <div class="field"><span class="field-name">linkedin</span><span class="field-type">URLField</span></div>
+            <div class="field"><span class="field-name">website</span><span class="field-type">URLField</span></div>
+            <div class="field"><span class="field-name">is_active</span><span class="field-type">BooleanField</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Engagement Models -->
+    <div class="model-group">
+      <h3 class="model-group-title"><span class="dot dot-purple"></span> Engagement</h3>
+      <div class="models-flex">
+        <div class="model-card">
+          <div class="model-header"><h4>NewsletterSubscription</h4><span class="badge badge-purple">TimeStamped</span></div>
+          <div class="model-fields">
+            <div class="field"><span class="field-name">email</span><span class="field-type">EmailField</span><span class="field-tag">unique</span></div>
+            <div class="field"><span class="field-name">status</span><span class="field-type">CharField</span><span class="field-tag">pending|confirmed|unsubscribed</span></div>
+            <div class="field"><span class="field-name">ip_address</span><span class="field-type">GenericIPAddressField</span></div>
+            <div class="field"><span class="field-name">source</span><span class="field-type">CharField(100)</span></div>
+            <div class="field"><span class="field-name">external_id</span><span class="field-type">CharField(100)</span><span class="field-tag">Brevo/Mailchimp</span></div>
+          </div>
+        </div>
+        <div class="model-card">
+          <div class="model-header"><h4>ContactMessage</h4><span class="badge badge-purple">TimeStamped</span></div>
+          <div class="model-fields">
+            <div class="field"><span class="field-name">name</span><span class="field-type">CharField(100)</span></div>
+            <div class="field"><span class="field-name">email</span><span class="field-type">EmailField</span></div>
+            <div class="field"><span class="field-name">subject</span><span class="field-type">CharField(200)</span></div>
+            <div class="field"><span class="field-name">message</span><span class="field-type">TextField</span></div>
+            <div class="field"><span class="field-name">status</span><span class="field-type">CharField</span><span class="field-tag">new|read|replied|archived</span></div>
+          </div>
+        </div>
+        <div class="model-card">
+          <div class="model-header"><h4>ArticleNotification</h4><span class="badge badge-purple">TimeStamped</span></div>
+          <div class="model-fields">
+            <div class="field"><span class="field-name">article_id</span><span class="field-type">PositiveBigIntegerField</span><span class="field-tag">unique</span></div>
+            <div class="field"><span class="field-name">campaign_id</span><span class="field-type">CharField(100)</span></div>
+            <div class="field"><span class="field-name">status</span><span class="field-type">CharField</span><span class="field-tag">pending|sent|failed</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- KPI & Advertising -->
+    <div class="model-group">
+      <h3 class="model-group-title"><span class="dot dot-orange"></span> KPI & Advertising</h3>
+      <div class="models-flex">
+        <div class="model-card">
+          <div class="model-header"><h4>PlatformKPI</h4><span class="badge badge-orange">singleton</span></div>
+          <div class="model-fields">
+            <div class="field"><span class="field-name">total_articles</span><span class="field-type">PositiveIntegerField</span></div>
+            <div class="field"><span class="field-name">total_videos</span><span class="field-type">PositiveIntegerField</span></div>
+            <div class="field"><span class="field-name">monthly_readers</span><span class="field-type">PositiveIntegerField</span></div>
+            <div class="field"><span class="field-name">total_views</span><span class="field-type">PositiveIntegerField</span></div>
+            <div class="field"><span class="field-name">countries_covered</span><span class="field-type">PositiveIntegerField</span></div>
+            <div class="field"><span class="field-name">tv_experts</span><span class="field-type">PositiveIntegerField</span></div>
+            <div class="field"><span class="field-name">total_authors</span><span class="field-type">PositiveIntegerField</span></div>
+          </div>
+        </div>
+        <div class="model-card large">
+          <div class="model-header"><h4>Advertisement</h4><span class="badge badge-orange">TimeStamped</span></div>
+          <div class="model-fields">
+            <div class="field"><span class="field-name">title</span><span class="field-type">CharField(255)</span></div>
+            <div class="field"><span class="field-name">advertiser_name</span><span class="field-type">CharField(255)</span></div>
+            <div class="field"><span class="field-name">image</span><span class="field-type">ImageField</span></div>
+            <div class="field"><span class="field-name">external_url</span><span class="field-type">URLField(500)</span></div>
+            <div class="field"><span class="field-name">ad_type</span><span class="field-type">CharField</span><span class="field-tag">LEADERBOARD|BANNER|SIDEBAR|NATIVE|IN_ARTICLE|INTERSTITIEL</span></div>
+            <div class="field"><span class="field-name">position</span><span class="field-type">CharField</span><span class="field-tag">8 emplacements</span></div>
+            <div class="field"><span class="field-name">start_date / end_date</span><span class="field-type">DateField</span></div>
+            <div class="field"><span class="field-name">status</span><span class="field-type">CharField</span><span class="field-tag">DRAFT|ACTIVE|PAUSED|EXPIRED</span></div>
+            <div class="field"><span class="field-name">impressions_count</span><span class="field-type">PositiveIntegerField</span></div>
+            <div class="field"><span class="field-name">clicks_count</span><span class="field-type">PositiveIntegerField</span></div>
+            <div class="field"><span class="field-name">price_per_month</span><span class="field-type">DecimalField</span></div>
+          </div>
+          <div class="model-props">
+            <span class="prop">ctr</span><span class="prop">is_currently_active</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Core extra -->
+    <div class="model-group">
+      <h3 class="model-group-title"><span class="dot dot-gray"></span> Core — Réseaux Sociaux</h3>
+      <div class="models-flex">
+        <div class="model-card">
+          <div class="model-header"><h4>SocialNetwork</h4><span class="badge badge-small">TimeStamped</span></div>
+          <div class="model-fields">
+            <div class="field"><span class="field-name">network</span><span class="field-type">CharField(30)</span><span class="field-tag">facebook|linkedin|whatsapp|tiktok|youtube|instagram|twitter|telegram|snapchat|other</span></div>
+            <div class="field"><span class="field-name">label</span><span class="field-type">CharField(100)</span></div>
+            <div class="field"><span class="field-name">url</span><span class="field-type">URLField</span></div>
+            <div class="field"><span class="field-name">is_active</span><span class="field-type">BooleanField</span></div>
+            <div class="field"><span class="field-name">order</span><span class="field-type">PositiveIntegerField</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════ API ═══════════════════════════════════ -->
+  <section id="api" class="section">
+    <div class="section-header">
+      <h2>Endpoints API</h2>
+      <p>Tous les endpoints REST sous <code>/api/v1/</code></p>
+    </div>
+
+    <!-- Auth -->
+    <div class="endpoint-group">
+      <h3><span class="dot dot-blue"></span> Auth — <code>/api/v1/auth/</code></h3>
+      <div class="endpoints">
+        <div class="endpoint"><span class="method post">POST</span><code>/api/v1/auth/login/</code><span class="desc">Connexion — retourne JWT + infos user</span></div>
+        <div class="endpoint"><span class="method post">POST</span><code>/api/v1/auth/refresh/</code><span class="desc">Rafraîchir le access token</span></div>
+        <div class="endpoint"><span class="method post">POST</span><code>/api/v1/auth/register/</code><span class="desc">Inscription nouvel utilisateur</span></div>
+        <div class="endpoint"><span class="method post">POST</span><code>/api/v1/auth/logout/</code><span class="desc">Déconnexion (blacklist token)</span></div>
+        <div class="endpoint"><span class="method get">GET</span><code>/api/v1/auth/profile/</code><span class="desc">Profil utilisateur connecté</span></div>
+        <div class="endpoint"><span class="method put">PUT</span><code>/api/v1/auth/profile/</code><span class="desc">Modifier son profil</span></div>
+        <div class="endpoint"><span class="method post">POST</span><code>/api/v1/auth/password/change/</code><span class="desc">Changer son mot de passe</span></div>
+        <div class="endpoint"><span class="method get">GET</span><code>/api/v1/auth/admin/users/</code><span class="desc">Liste utilisateurs (admin)</span></div>
+        <div class="endpoint"><span class="method post">POST</span><code>/api/v1/auth/admin/users/{id}/activate/</code><span class="desc">Activer un utilisateur</span></div>
+        <div class="endpoint"><span class="method post">POST</span><code>/api/v1/auth/admin/users/{id}/deactivate/</code><span class="desc">Désactiver un utilisateur</span></div>
+        <div class="endpoint"><span class="method post">POST</span><code>/api/v1/auth/admin/users/{id}/change_role/</code><span class="desc">Changer le rôle</span></div>
+      </div>
+    </div>
+
+    <!-- Editorial -->
+    <div class="endpoint-group">
+      <h3><span class="dot dot-green"></span> Editorial — <code>/api/v1/editorial/</code></h3>
+      <div class="endpoints">
+        <div class="endpoint"><span class="method get">GET</span><code>/api/v1/editorial/articles/</code><span class="desc">Liste paginée des articles</span></div>
+        <div class="endpoint"><span class="method get">GET</span><code>/api/v1/editorial/articles/{slug}/</code><span class="desc">Détail article (incrémente vues)</span></div>
+        <div class="endpoint"><span class="method post">POST</span><code>/api/v1/editorial/articles/</code><span class="desc">Créer un article</span></div>
+        <div class="endpoint"><span class="method get">GET</span><code>/api/v1/editorial/articles/featured/</code><span class="desc">Articles à la Une (US-05)</span></div>
+        <div class="endpoint"><span class="method get">GET</span><code>/api/v1/editorial/articles/trending/</code><span class="desc">Articles tendance</span></div>
+        <div class="endpoint"><span class="method get">GET</span><code>/api/v1/editorial/articles/recent/</code><span class="desc">Articles récents</span></div>
+        <div class="endpoint"><span class="method post">POST</span><code>/api/v1/editorial/articles/{slug}/publish/</code><span class="desc">Publier (US-04, permission CanPublish)</span></div>
+        <div class="endpoint"><span class="method post">POST</span><code>/api/v1/editorial/articles/{slug}/unpublish/</code><span class="desc">Dépublier</span></div>
+        <div class="endpoint-divider"></div>
+        <div class="endpoint"><span class="method get">GET</span><code>/api/v1/editorial/videos/</code><span class="desc">Liste paginée des vidéos</span></div>
+        <div class="endpoint"><span class="method get">GET</span><code>/api/v1/editorial/videos/{slug}/</code><span class="desc">Détail vidéo</span></div>
+        <div class="endpoint"><span class="method get">GET</span><code>/api/v1/editorial/videos/featured/</code><span class="desc">Vidéos en vedette</span></div>
+        <div class="endpoint"><span class="method get">GET</span><code>/api/v1/editorial/videos/live/</code><span class="desc">Vidéos en direct</span></div>
+        <div class="endpoint"><span class="method get">GET</span><code>/api/v1/editorial/videos/by_type/?type=</code><span class="desc">Vidéos par type (US-07)</span></div>
+        <div class="endpoint-divider"></div>
+        <div class="endpoint"><span class="method get">GET</span><code>/api/v1/editorial/categories/</code><span class="desc">Liste catégories (racines, cache 10min)</span></div>
+        <div class="endpoint"><span class="method get">GET</span><code>/api/v1/editorial/categories/{slug}/</code><span class="desc">Détail catégorie + enfants</span></div>
+        <div class="endpoint"><span class="method get">GET</span><code>/api/v1/editorial/categories/{slug}/articles/</code><span class="desc">Articles d'une catégorie</span></div>
+        <div class="endpoint"><span class="method get">GET</span><code>/api/v1/editorial/categories/{slug}/videos/</code><span class="desc">Vidéos d'une catégorie</span></div>
+        <div class="endpoint"><span class="method get">GET</span><code>/api/v1/editorial/categories/featured/</code><span class="desc">Catégories en vedette</span></div>
+        <div class="endpoint-divider"></div>
+        <div class="endpoint"><span class="method get">GET</span><code>/api/v1/editorial/authors/</code><span class="desc">Liste auteurs actifs</span></div>
+        <div class="endpoint"><span class="method get">GET</span><code>/api/v1/editorial/authors/{slug}/</code><span class="desc">Détail auteur</span></div>
+        <div class="endpoint"><span class="method get">GET</span><code>/api/v1/editorial/authors/{slug}/articles/</code><span class="desc">Articles d'un auteur</span></div>
+        <div class="endpoint-divider"></div>
+        <div class="endpoint"><span class="method get">GET</span><code>/api/v1/editorial/homepage/</code><span class="desc">Données page d'accueil (cache 5min)</span></div>
+      </div>
+    </div>
+
+    <!-- Search -->
+    <div class="endpoint-group">
+      <h3><span class="dot dot-purple"></span> Search — <code>/api/v1/search/</code></h3>
+      <div class="endpoints">
+        <div class="endpoint"><span class="method get">GET</span><code>/api/v1/search/?q=query</code><span class="desc">Recherche articles + vidéos</span></div>
+        <div class="endpoint"><span class="method get">GET</span><code>/api/v1/search/global/?q=query</code><span class="desc">Recherche globale paginée</span></div>
+        <div class="endpoint"><span class="method get">GET</span><code>/api/v1/search/suggestions/?q=query</code><span class="desc">Suggestions auto-complete</span></div>
+        <div class="endpoint"><span class="method get">GET</span><code>/api/v1/search/trending-tags/</code><span class="desc">Tags populaires</span></div>
+      </div>
+    </div>
+
+    <!-- Engagement -->
+    <div class="endpoint-group">
+      <h3><span class="dot dot-orange"></span> Engagement — <code>/api/v1/engagement/</code></h3>
+      <div class="endpoints">
+        <div class="endpoint"><span class="method post">POST</span><code>/api/v1/engagement/newsletter/subscribe/</code><span class="desc">Inscription newsletter</span></div>
+        <div class="endpoint"><span class="method post">POST</span><code>/api/v1/engagement/newsletter/unsubscribe/</code><span class="desc">Désabonnement newsletter</span></div>
+        <div class="endpoint"><span class="method post">POST</span><code>/api/v1/engagement/contact/</code><span class="desc">Envoyer message de contact</span></div>
+        <div class="endpoint"><span class="method get">GET</span><code>/api/v1/engagement/admin/newsletter/</code><span class="desc">Admin — Liste abonnés</span></div>
+        <div class="endpoint"><span class="method get">GET</span><code>/api/v1/engagement/admin/contacts/</code><span class="desc">Admin — Messages de contact</span></div>
+      </div>
+    </div>
+
+    <!-- KPI -->
+    <div class="endpoint-group">
+      <h3><span class="dot dot-red"></span> KPI — <code>/api/v1/kpi/</code></h3>
+      <div class="endpoints">
+        <div class="endpoint"><span class="method get">GET</span><code>/api/v1/kpi/platform/</code><span class="desc">KPIs plateforme (articles, vidéos, pays...)</span></div>
+      </div>
+    </div>
+
+    <!-- Advertising -->
+    <div class="endpoint-group">
+      <h3><span class="dot dot-orange"></span> Advertising — <code>/api/v1/advertising/</code></h3>
+      <div class="endpoints">
+        <div class="endpoint"><span class="method get">GET</span><code>/api/v1/advertising/active/</code><span class="desc">Publicités actives (par position)</span></div>
+        <div class="endpoint"><span class="method post">POST</span><code>/api/v1/advertising/track/</code><span class="desc">Tracker impression/clic</span></div>
+        <div class="endpoint"><span class="method get">GET</span><code>/api/v1/advertising/admin/</code><span class="desc">Admin — CRUD publicités (staff only)</span></div>
+      </div>
+    </div>
+
+    <!-- Core -->
+    <div class="endpoint-group">
+      <h3><span class="dot dot-gray"></span> Core — <code>/api/v1/core/</code></h3>
+      <div class="endpoints">
+        <div class="endpoint"><span class="method get">GET</span><code>/api/v1/core/social-networks/</code><span class="desc">Réseaux sociaux du site</span></div>
+      </div>
+    </div>
+
+    <!-- Docs -->
+    <div class="endpoint-group">
+      <h3><span class="dot dot-gray"></span> Documentation API</h3>
+      <div class="endpoints">
+        <div class="endpoint"><span class="method get">GET</span><code>/api/schema/</code><span class="desc">Schéma OpenAPI (JSON)</span></div>
+        <div class="endpoint"><span class="method get">GET</span><code>/api/docs/</code><span class="desc">Swagger UI interactif</span></div>
+        <div class="endpoint"><span class="method get">GET</span><code>/api/redoc/</code><span class="desc">ReDoc documentation</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════ AUTH ═══════════════════════════════════ -->
+  <section id="auth" class="section">
+    <div class="section-header">
+      <h2>Authentification & Rôles</h2>
+      <p>JWT + Session hybride avec système de rôles hiérarchique</p>
+    </div>
+
+    <div class="cards-grid">
+      <div class="info-card">
+        <h4>JWT (API)</h4>
+        <div class="code-block">
+<pre>POST /api/v1/auth/login/
+{
+  "email": "user@example.com",
+  "password": "***"
+}
+
+→ Response:
+{
+  "access": "eyJ...",   <span class="comment">// 60 min</span>
+  "refresh": "eyJ...",  <span class="comment">// 7 jours</span>
+  "user": { ... }
+}
+
+<span class="comment">// Utilisation</span>
+Authorization: Bearer &lt;access_token&gt;</pre>
+        </div>
+      </div>
+
+      <div class="info-card">
+        <h4>Session (Wagtail CMS)</h4>
+        <div class="code-block">
+<pre><span class="comment">// Login JWT crée aussi une session Django</span>
+<span class="comment">// → Accès automatique au CMS Wagtail</span>
+
+POST /api/v1/auth/session/login/
+  → Redirige vers /cms/
+
+GET /api/v1/auth/session/logout/
+  → Détruit la session</pre>
+        </div>
+      </div>
+    </div>
+
+    <h3 style="margin-top:2rem">Hiérarchie des rôles</h3>
+    <div class="roles-diagram">
+      <div class="role role-admin">
+        <div class="role-title">Admin</div>
+        <div class="role-perms">Tout accès + gestion utilisateurs</div>
+      </div>
+      <div class="role-arrow">↓ hérite</div>
+      <div class="role role-chief">
+        <div class="role-title">Rédacteur en chef</div>
+        <div class="role-perms">Publier / Dépublier le contenu</div>
+      </div>
+      <div class="role-arrow">↓ hérite</div>
+      <div class="role role-editor">
+        <div class="role-title">Rédacteur</div>
+        <div class="role-perms">Créer / Modifier du contenu</div>
+      </div>
+      <div class="role-arrow">↓</div>
+      <div class="role role-viewer">
+        <div class="role-title">Lecteur</div>
+        <div class="role-perms">Lecture seule (API publique)</div>
+      </div>
+    </div>
+
+    <h3 style="margin-top:2rem">Permissions custom</h3>
+    <div class="perms-table">
+      <table>
+        <thead><tr><th>Permission</th><th>Description</th><th>Rôles</th></tr></thead>
+        <tbody>
+          <tr><td><code>IsEditorOrReadOnly</code></td><td>Écriture réservée aux rédacteurs+</td><td>Editor, Chief Editor, Admin</td></tr>
+          <tr><td><code>CanPublish</code></td><td>Publier / dépublier du contenu</td><td>Chief Editor, Admin</td></tr>
+          <tr><td><code>IsAdminUser</code></td><td>Gestion des utilisateurs</td><td>Admin uniquement</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 style="margin-top:2rem">Rate Limiting</h3>
+    <div class="perms-table">
+      <table>
+        <thead><tr><th>Scope</th><th>Limite</th><th>Type</th></tr></thead>
+        <tbody>
+          <tr><td>Anonyme</td><td>2 000 / heure</td><td>Lecture (GET safe) — écriture limitée par IP</td></tr>
+          <tr><td>Authentifié</td><td>5 000 / heure</td><td>Toutes requêtes</td></tr>
+          <tr><td>Newsletter</td><td>10 / heure</td><td>Inscription newsletter</td></tr>
+          <tr><td>Contact</td><td>5 / heure</td><td>Messages de contact</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════ STACK ═══════════════════════════════════ -->
+  <section id="stack" class="section">
+    <div class="section-header">
+      <h2>Stack Technique</h2>
+      <p>Technologies et dépendances du backend</p>
+    </div>
+
+    <div class="tech-grid">
+      <div class="tech-card">
+        <div class="tech-icon">🐍</div>
+        <h4>Django 5.x</h4>
+        <p>Framework web Python</p>
+      </div>
+      <div class="tech-card">
+        <div class="tech-icon">🔌</div>
+        <h4>Django REST Framework</h4>
+        <p>API REST avec ViewSets, Serializers, Filters</p>
+      </div>
+      <div class="tech-card">
+        <div class="tech-icon">📝</div>
+        <h4>Wagtail CMS</h4>
+        <p>CMS headless avec StreamField pour les articles</p>
+      </div>
+      <div class="tech-card">
+        <div class="tech-icon">🔑</div>
+        <h4>SimpleJWT</h4>
+        <p>Authentification JWT + blacklist + session hybride</p>
+      </div>
+      <div class="tech-card">
+        <div class="tech-icon">🐘</div>
+        <h4>PostgreSQL</h4>
+        <p>Base de données relationnelle</p>
+      </div>
+      <div class="tech-card">
+        <div class="tech-icon">☁️</div>
+        <h4>Supabase Storage</h4>
+        <p>Stockage média S3-compatible</p>
+      </div>
+      <div class="tech-card">
+        <div class="tech-icon">📧</div>
+        <h4>Brevo / Mailchimp</h4>
+        <p>Fournisseur newsletter</p>
+      </div>
+      <div class="tech-card">
+        <div class="tech-icon">🌐</div>
+        <h4>Cloudflare Tunnel</h4>
+        <p>Exposition sécurisée via Workers</p>
+      </div>
+      <div class="tech-card">
+        <div class="tech-icon">📖</div>
+        <h4>drf-spectacular</h4>
+        <p>Documentation OpenAPI / Swagger / ReDoc</p>
+      </div>
+      <div class="tech-card">
+        <div class="tech-icon">🔍</div>
+        <h4>django-filter</h4>
+        <p>Filtres avancés sur les endpoints</p>
+      </div>
+      <div class="tech-card">
+        <div class="tech-icon">🐳</div>
+        <h4>Docker</h4>
+        <p>Conteneurisation avec Dockerfile + entrypoint</p>
+      </div>
+      <div class="tech-card">
+        <div class="tech-icon">⚡</div>
+        <h4>WhiteNoise</h4>
+        <p>Serveur de fichiers statiques</p>
+      </div>
+    </div>
+
+    <h3 style="margin-top:2rem">Configuration clé</h3>
+    <div class="cards-grid">
+      <div class="info-card">
+        <h4>Settings</h4>
+        <div class="code-block">
+<pre>LANGUAGE_CODE = 'fr-fr'
+TIME_ZONE     = 'Africa/Douala'
+PAGE_SIZE     = 12
+
+<span class="comment"># JWT</span>
+ACCESS_TOKEN_LIFETIME  = 60 min
+REFRESH_TOKEN_LIFETIME = 7 jours
+ROTATE_REFRESH_TOKENS  = True
+
+<span class="comment"># Cache</span>
+Homepage       = 5 min
+Categories     = 10 min
+
+<span class="comment"># Lecture</span>
+READING_SPEED  = 200 mots/min</pre>
+        </div>
+      </div>
+      <div class="info-card">
+        <h4>Middleware Stack</h4>
+        <div class="code-block">
+<pre>1. SecurityMiddleware
+2. WhiteNoiseMiddleware
+3. CorsMiddleware
+4. SessionMiddleware
+5. CommonMiddleware
+6. CsrfViewMiddleware
+7. AuthenticationMiddleware
+8. MessageMiddleware
+9. XFrameOptionsMiddleware
+10. Wagtail RedirectMiddleware</pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════ STRUCTURE ═══════════════════════════════════ -->
+  <section id="structure" class="section">
+    <div class="section-header">
+      <h2>Structure du Projet</h2>
+      <p>Organisation des fichiers et dossiers</p>
+    </div>
+
+    <div class="tree-container">
+      <div class="tree">
+<pre>GAM-backend/
+├── config/
+│   ├── settings/
+│   │   ├── base.py            <span class="tree-comment"># Settings communs (JWT, DRF, Wagtail, CORS...)</span>
+│   │   ├── development.py     <span class="tree-comment"># Debug, SQLite fallback</span>
+│   │   └── production.py      <span class="tree-comment"># Sécurité, Supabase, Gunicorn</span>
+│   ├── urls.py                <span class="tree-comment"># Routes principales + Swagger</span>
+│   ├── wsgi.py
+│   └── asgi.py
+├── apps/
+│   ├── core/                  <span class="tree-comment"># Modèles abstraits, permissions, utilitaires</span>
+│   │   ├── models.py          <span class="tree-comment"># TimeStamped, Slugged, Publishable, SEO, Ordered, SocialNetwork</span>
+│   │   ├── permissions.py     <span class="tree-comment"># IsEditorOrReadOnly, CanPublish</span>
+│   │   ├── validators.py      <span class="tree-comment"># validate_youtube_url, validate_hex_color</span>
+│   │   ├── utils.py           <span class="tree-comment"># extract_youtube_id, get_youtube_embed_url</span>
+│   │   ├── throttles.py       <span class="tree-comment"># ReadSafeAnonRateThrottle</span>
+│   │   ├── storage.py         <span class="tree-comment"># GAMBaseStorage (Supabase S3)</span>
+│   │   ├── mixins.py          <span class="tree-comment"># MultiSerializerViewSetMixin</span>
+│   │   └── constants.py       <span class="tree-comment"># AFRICAN_COUNTRIES</span>
+│   ├── users/                 <span class="tree-comment"># Authentification & Utilisateurs</span>
+│   │   ├── models.py          <span class="tree-comment"># User (email-based, 4 rôles)</span>
+│   │   ├── views.py           <span class="tree-comment"># Login, Register, Logout, Profile, Admin</span>
+│   │   ├── serializers.py     <span class="tree-comment"># JWT, User CRUD, Admin</span>
+│   │   └── urls.py
+│   ├── editorial/             <span class="tree-comment"># Contenu éditorial</span>
+│   │   ├── models/
+│   │   │   ├── article.py     <span class="tree-comment"># Article + ArticleBlock (StreamField)</span>
+│   │   │   ├── video.py       <span class="tree-comment"># Video (YouTube)</span>
+│   │   │   ├── category.py    <span class="tree-comment"># Category (hiérarchique, couleur)</span>
+│   │   │   └── author.py      <span class="tree-comment"># Author (bio, réseaux sociaux)</span>
+│   │   ├── views.py           <span class="tree-comment"># 4 ViewSets + HomepageView</span>
+│   │   ├── serializers.py     <span class="tree-comment"># List/Detail/Create/Admin serializers</span>
+│   │   ├── filters.py         <span class="tree-comment"># ArticleFilter, VideoFilter</span>
+│   │   ├── blocks.py          <span class="tree-comment"># ArticleStreamBlock (Wagtail)</span>
+│   │   └── signals.py         <span class="tree-comment"># Auto-calcul reading_time</span>
+│   ├── engagement/            <span class="tree-comment"># Newsletter & Contact</span>
+│   │   ├── models.py          <span class="tree-comment"># Newsletter, ContactMessage, Notifications</span>
+│   │   ├── services.py        <span class="tree-comment"># Brevo/Mailchimp integration</span>
+│   │   ├── views.py
+│   │   └── urls.py
+│   ├── search/                <span class="tree-comment"># Recherche</span>
+│   │   ├── services.py        <span class="tree-comment"># Logique de recherche</span>
+│   │   ├── views.py           <span class="tree-comment"># Search, Suggestions, Trending</span>
+│   │   └── urls.py
+│   ├── kpi/                   <span class="tree-comment"># Indicateurs de performance</span>
+│   │   ├── models.py          <span class="tree-comment"># PlatformKPI (singleton)</span>
+│   │   └── views.py
+│   └── advertising/           <span class="tree-comment"># Publicités</span>
+│       ├── models.py          <span class="tree-comment"># Advertisement (6 types, 8 positions)</span>
+│       ├── views.py           <span class="tree-comment"># Active ads, Track, Admin CRUD</span>
+│       └── urls.py
+├── requirements/
+│   ├── base.txt
+│   ├── development.txt
+│   └── production.txt
+├── scripts/                   <span class="tree-comment"># Scripts utilitaires</span>
+├── Dockerfile
+├── docker-entrypoint.sh
+└── manage.py</pre>
+      </div>
+    </div>
+  </section>
+
+  <footer class="main-footer">
+    <p>GAM Backend Documentation — Généré automatiquement depuis le code source</p>
+    <p>Génies Afrique Médias &copy; 2024–2026</p>
+  </footer>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>
